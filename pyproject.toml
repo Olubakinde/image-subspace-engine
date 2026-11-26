@@ -23,4 +23,5 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
+    "scikit-learn>=1.9.1",
 ]
