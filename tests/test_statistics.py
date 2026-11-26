@@ -3,6 +3,8 @@ import pytest
 
 from image_subspace_engine.statistics import (
     center_vectors,
+    covariance,
+    covariance_matrix,
     mean_vector,
 )
 
@@ -145,3 +147,69 @@ def test_centering_invalid_mean():
 
     with pytest.raises(ValueError):
         center_vectors(vectors, mean)
+
+
+def test_positive_covariance():
+    first = np.array([2, 4, 6])
+    second = np.array([2, 4, 6])
+
+    assert covariance(first, second) == pytest.approx(4)
+
+
+def test_negative_covariance():
+    first = np.array([2, 4, 6])
+    second = np.array([6, 4, 2])
+
+    assert covariance(first, second) == pytest.approx(-4)
+
+
+def test_zero_covariance():
+    first = np.array([-2, -1, 1, 2])
+    second = np.array([1, -1, -1, 1])
+
+    assert covariance(first, second) == pytest.approx(0)
+
+
+def test_covariance_matrix():
+    centered = np.array(
+        [
+            [3, 1],
+            [1, 3],
+            [-1, -3],
+            [-3, -1],
+        ]
+    )
+
+    expected = np.array(
+        [
+            [20 / 3, 4],
+            [4, 20 / 3],
+        ]
+    )
+
+    result = covariance_matrix(centered)
+
+    np.testing.assert_allclose(result, expected)
+
+
+def test_covariance_matrix_symmetry():
+    rng = np.random.default_rng(42)
+
+    vectors = rng.random((20, 10))
+    centered = center_vectors(vectors, mean_vector(vectors))
+
+    result = covariance_matrix(centered)
+
+    np.testing.assert_allclose(result, result.T)
+
+
+def test_covariance_matrix_against_numpy():
+    rng = np.random.default_rng(42)
+
+    vectors = rng.random((100, 64))
+    centered = center_vectors(vectors, mean_vector(vectors))
+
+    expected = np.cov(vectors, rowvar=False)
+    result = covariance_matrix(centered)
+
+    np.testing.assert_allclose(result, expected)
