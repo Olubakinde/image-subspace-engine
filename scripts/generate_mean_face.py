@@ -9,7 +9,6 @@ from image_subspace_engine.pixels import (
 )
 from image_subspace_engine.statistics import mean_vector
 
-
 DATA_DIR = Path("data/faces")
 OUTPUT_DIR = Path("outputs")
 
