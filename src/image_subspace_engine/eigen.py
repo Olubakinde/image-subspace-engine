@@ -3,15 +3,19 @@ import numpy as np
 
 def remove_components(
     vector: np.ndarray,
-    basis: list[np.ndarray],
+    basis: list[np.ndarray] | np.ndarray,
 ) -> np.ndarray:
-    result = vector.copy()
+    result = np.asarray(vector, dtype=np.float64).copy()
 
-    # Two passes improve numerical orthogonality.
+    if len(basis) == 0:
+        return result
+
+    directions = np.asarray(basis, dtype=np.float64)
+
     for _ in range(2):
-        for previous in basis:
-            projection = result @ previous
-            result -= projection * previous
+        projections = directions @ result
+
+        result -= projections @ directions
 
     return result
 
@@ -52,11 +56,15 @@ def top_eigenpairs(
     eigenvectors = []
 
     for index in range(count):
+        basis = np.asarray(
+            eigenvectors,
+            dtype=np.float64,
+        ).reshape(-1, matrix.shape[0])
         # Start with a random vector.
         vector = rng.normal(size=matrix.shape[0])
 
         # Remove directions we already discovered.
-        vector = remove_components(vector, eigenvectors)
+        vector = remove_components(vector, basis)
 
         # Normalize the vector.
         vector /= np.linalg.norm(vector)
@@ -66,7 +74,7 @@ def top_eigenpairs(
             product = matrix @ vector
 
             # Remove previously discovered directions.
-            product = remove_components(product, eigenvectors)
+            product = remove_components(product, basis)
 
             length = np.linalg.norm(product)
 
