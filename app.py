@@ -23,11 +23,11 @@ from image_subspace_engine.pixels import (
 
 ROOT = Path(__file__).resolve().parent
 
-MODEL_PATH = ROOT / "outputs/reconstruction/face_000_100/model.npz"
+MODEL_PATH = ROOT / "assets/model.npz"
 
 DATA_DIR = ROOT / "data/faces"
 OUTPUT_DIR = ROOT / "outputs/studio"
-BENCHMARK_PATH = ROOT / "outputs/benchmark/benchmark_results.csv"
+BENCHMARK_PATH = ROOT / "assets/benchmark_results.csv"
 
 st.set_page_config(
     page_title="Image Subspace Engine",
